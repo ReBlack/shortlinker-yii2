@@ -1,0 +1,47 @@
+server {
+    listen 80;
+    server_name $APP_DOMAIN;
+    root /var/www/short-linker.loc/web;
+    index index.php index.html;
+
+    charset utf-8;
+
+    # Логи
+    access_log /var/log/nginx/access.log;
+    error_log /var/log/nginx/error.log;
+
+    # Основная директория
+    location / {
+        try_files $uri $uri/ /index.php?$args;
+    }
+
+    # Обработка PHP файлов
+    location ~ \.php$ {
+        fastcgi_pass php:9000;
+        fastcgi_index index.php;
+        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+        include fastcgi_params;
+        fastcgi_read_timeout 300;
+    }
+
+    # Запрет доступа к скрытым файлам
+    location ~ /\. {
+        deny all;
+        access_log off;
+        log_not_found off;
+    }
+
+    # Запрет доступа к файлам конфигурации Yii2
+    location ~ /(config|vendor|runtime|tests)/ {
+        deny all;
+        access_log off;
+        log_not_found off;
+    }
+
+    # Кеширование статических файлов
+    location ~* \.(jpg|jpeg|png|gif|ico|css|js|svg|woff|woff2|ttf|eot)$ {
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+        access_log off;
+    }
+}

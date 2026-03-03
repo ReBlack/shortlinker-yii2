@@ -1,0 +1,9 @@
+grumphp:
+    hooks_preset: local
+    stop_on_failure: true
+    tasks:
+        phpcsfixer:
+            config: .php-cs-fixer.dist.php
+            allow_risky: false
+        codeception:
+            suite: unit
